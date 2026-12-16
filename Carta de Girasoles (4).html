@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Una carta para vos</title>
+    <!-- Tailwind CSS para diseño responsivo limpio -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fuentes de Google: Caveat (manuscrita cálida) y Lora (serif editorial legible) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --paper-bg: #FAF6EE;
+            --paper-tint: #F4EFE6;
+            --ink-primary: #3D352E;
+            --ink-muted: #786B5E;
+            --sunflower-gold: #E8A838;
+            --sunflower-light: #F6C85F;
+            --sunflower-center: #5C3A21;
+            --sage-green: #6E8563;
+            --sage-dark: #4E6345;
+            --wax-red: #9E2A2B;
+        }
+
+        body {
+            background-color: #F6F1E7;
+            /* Textura sutil de fondo tipo mesa de madera clara / lino */
+            background-image: 
+                radial-gradient(rgba(120, 107, 94, 0.08) 1px, transparent 0),
+                radial-gradient(rgba(120, 107, 94, 0.05) 1px, transparent 0);
+            background-size: 24px 24px;
+            background-position: 0 0, 12px 12px;
+            color: var(--ink-primary);
+            font-family: 'Lora', Georgia, serif;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        .font-handwriting {
+            font-family: 'Caveat', cursive;
+        }
+
+        /* Textura artesanal del papel de la carta */
+        .handmade-paper {
+            background-color: var(--paper-bg);
+            background-image: 
+                linear-gradient(180deg, rgba(255,255,255,0.65) 0%, rgba(244,239,230,0.45) 100%),
+                repeating-linear-gradient(
+                    0deg,
+                    transparent,
+                    transparent 31px,
+                    rgba(186, 173, 155, 0.14) 32px
+                );
+            box-shadow: 
+                0 12px 35px -10px rgba(61, 53, 46, 0.16),
+                0 2px 8px rgba(61, 53, 46, 0.06),
+                inset 0 0 40px rgba(235, 224, 204, 0.55);
+            border: 1px solid rgba(196, 181, 158, 0.45);
+            position: relative;
+        }
+
+        /* Animación suave sobre todo el contenedor del ramo (evita desarmar SVG en móviles) */
+        @keyframes bouquetBreeze {
+            0%, 100% {
+                transform: rotate(-1deg);
+            }
+            50% {
+                transform: rotate(1.2deg);
+            }
+        }
+
+        .bouquet-container {
+            transform-origin: 50% 92%;
+            animation: bouquetBreeze 6.5s ease-in-out infinite;
+            will-change: transform;
+        }
+
+        /* Sello de lacre interactivo */
+        .wax-seal {
+            background: radial-gradient(circle at 35% 35%, #BE3D3E, var(--wax-red) 65%, #731A1B 100%);
+            box-shadow: 
+                0 6px 14px rgba(115, 26, 27, 0.38),
+                inset 0 2px 4px rgba(255, 255, 255, 0.28),
+                inset 0 -3px 6px rgba(55, 10, 11, 0.45);
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+        }
+
+        .wax-seal:hover {
+            transform: scale(1.06) rotate(-3deg);
+            box-shadow: 0 10px 20px rgba(115, 26, 27, 0.44);
+        }
+
+        .wax-seal:active {
+            transform: scale(0.96);
+        }
+
+        /* Transición suave al abrir la carta */
+        .letter-reveal {
+            opacity: 0;
+            transform: translateY(18px) scale(0.985);
+            transition: opacity 0.85s ease-out, transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .letter-reveal.is-open {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        /* Estilos limpios para imprimir o guardar como PDF */
+        @media print {
+            body {
+                background: #FAF6EE !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .handmade-paper {
+                box-shadow: none !important;
+                border: none !important;
+                margin: 0 !important;
+                max-width: 100% !important;
+            }
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center p-4 sm:p-6 md:p-10 selection:bg-amber-200/70">
+
+    <!-- PANTALLA INICIAL: SOBRE CERRADO CON SELLO DE LACRE -->
+    <div id="envelopeOverlay" class="w-full max-w-lg my-auto transition-all duration-700 ease-in-out">
+        <div class="handmade-paper rounded-2xl p-8 sm:p-12 text-center relative overflow-hidden">
+            <!-- Corazón dibujado a mano en tono terracota cálido encima del sello -->
+            <div class="flex justify-center mb-4" aria-hidden="true">
+                <svg class="w-11 h-11 text-[#B54848]" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M20 34C20 34 6 24.8 6 14.8C6 10.2 9.4 7 13.5 7C16.3 7 18.8 8.5 20 10.9C21.2 8.5 23.7 7 26.5 7C30.6 7 34 10.2 34 14.8C34 24.8 20 34 20 34Z" fill="#B54848" fill-opacity="0.16" stroke="#B54848" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M11.5 12C10.5 13.1 10 14.5 10.2 16" stroke="#D17362" stroke-width="1.3" stroke-linecap="round"/>
+                </svg>
+            </div>
+
+            <!-- Botón sello de lacre rojo vino con girasol grabado -->
+            <button onclick="openLetter()" aria-label="Abrir carta" class="wax-seal w-24 h-24 rounded-full mx-auto flex items-center justify-center text-[#F6F1E7] cursor-pointer group relative">
+                <div class="w-[78px] h-[78px] rounded-full border border-[#F7D7C4]/40 flex items-center justify-center">
+                    <!-- Girasol grabado en relieve dentro del sello -->
+                    <svg class="w-11 h-11 opacity-90 group-hover:scale-110 transition-transform" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <g stroke="currentColor" stroke-width="1.4" stroke-linejoin="round">
+                            <path d="M24 7 C26.5 13, 26.5 17, 24 19.5 C21.5 17, 21.5 13, 24 7 Z" fill="currentColor" fill-opacity="0.22"/>
+                            <path d="M24 41 C26.5 35, 26.5 31, 24 28.5 C21.5 31, 21.5 35, 24 41 Z" fill="currentColor" fill-opacity="0.22"/>
+                            <path d="M7 24 C13 21.5, 17 21.5, 19.5 24 C17 26.5, 13 26.5, 7 24 Z" fill="currentColor" fill-opacity="0.22"/>
+                            <path d="M41 24 C35 21.5, 31 21.5, 28.5 24 C31 26.5, 35 26.5, 41 24 Z" fill="currentColor" fill-opacity="0.22"/>
+                            <path d="M12 12 C17.5 14.5, 20 17.5, 21.2 20.5 C18.2 19.3, 15.2 16.8, 12 12 Z" fill="currentColor" fill-opacity="0.22"/>
+                            <path d="M36 12 C32.8 16.8, 29.8 19.3, 26.8 20.5 C28 17.5, 30.5 14.5, 36 12 Z" fill="currentColor" fill-opacity="0.22"/>
+                            <path d="M12 36 C15.2 31.2, 18.2 28.7, 21.2 27.5 C20 30.5, 17.5 33.5, 12 36 Z" fill="currentColor" fill-opacity="0.22"/>
+                            <path d="M36 36 C30.5 33.5, 28 30.5, 26.8 27.5 C29.8 28.7, 32.8 31.2, 36 36 Z" fill="currentColor" fill-opacity="0.22"/>
+                        </g>
+                        <circle cx="24" cy="24" r="5.5" stroke="currentColor" stroke-width="1.6" fill="currentColor" fill-opacity="0.32"/>
+                        <circle cx="22.5" cy="22.5" r="0.7" fill="currentColor"/>
+                        <circle cx="25.5" cy="22.5" r="0.7" fill="currentColor"/>
+                        <circle cx="24" cy="25.5" r="0.7" fill="currentColor"/>
+                    </svg>
+                </div>
+            </button>
+
+            <div class="mt-6">
+                <button onclick="openLetter()" class="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#B54848]/10 hover:bg-[#B54848]/20 text-[#8F2D2E] border border-[#B54848]/30 text-sm sm:text-base font-medium tracking-wide transition-colors cursor-pointer">
+                    Abrir carta
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CONTENIDO PRINCIPAL DE LA CARTA -->
+    <main id="letterContainer" class="hidden letter-reveal w-full max-w-2xl">
+        <article class="handmade-paper rounded-2xl sm:rounded-3xl px-6 py-8 sm:px-12 sm:py-12 md:px-14 md:py-14 relative overflow-hidden">
+            
+            <!-- ILUSTRACIÓN SUPERIOR UNIFICADA: RAMO DE GIRASOLES Y FLORES SILVESTRES -->
+            <div class="w-full flex justify-center mb-5 sm:mb-7">
+                <div class="w-full max-w-[340px] sm:max-w-[380px] bouquet-container">
+                    <svg class="w-full h-auto block" viewBox="0 0 360 220" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ramo dibujado a mano de girasoles y flores silvestres atado con un lazo">
+                        
+                        <!-- 1. TALLOS DEL RAMO (Todos convergen en el nudo x=182, y=172 y siguen hacia abajo) -->
+                        <!-- Tallo girasol protagonista (conecta exactamente en cx=148, cy=74) -->
+                        <path d="M148 74 C146 112, 165 145, 182 172 C190 185, 196 196, 202 206" stroke="#4E6345" stroke-width="3.2" stroke-linecap="round"/>
+                        <!-- Tallo girasol derecho (conecta exactamente en cx=228, cy=96) -->
+                        <path d="M228 96 C218 126, 198 150, 182 172 C173 185, 166 196, 160 207" stroke="#5E7553" stroke-width="2.8" stroke-linecap="round"/>
+                        <!-- Tallo flor silvestre izquierda (conecta exactamente en cx=95, cy=118) -->
+                        <path d="M95 118 C122 136, 155 154, 182 172 C194 180, 205 190, 214 201" stroke="#758E69" stroke-width="2.1" stroke-linecap="round"/>
+                        <!-- Tallo ramita derecha con hojitas (conecta en x=268, y=126) -->
+                        <path d="M268 126 C242 142, 210 156, 182 172 C168 180, 155 190, 146 201" stroke="#758E69" stroke-width="2" stroke-linecap="round"/>
+
+                        <!-- 2. HOJAS CON NERVADURAS DIBUJADAS A MANO -->
+                        <!-- Hoja izquierda del girasol grande -->
+                        <path d="M152 126 C126 122, 112 108, 118 98 C128 96, 144 108, 152 126 Z" fill="#7D9670" stroke="#4E6345" stroke-width="1.5" stroke-linejoin="round"/>
+                        <path d="M150 124 C138 115, 128 107, 121 101" stroke="#4E6345" stroke-width="1.1" stroke-linecap="round"/>
+                        
+                        <!-- Hoja central entre ambos girasoles -->
+                        <path d="M168 144 C176 122, 190 112, 198 118 C200 127, 186 138, 168 144 Z" fill="#6E8563" stroke="#4E6345" stroke-width="1.5" stroke-linejoin="round"/>
+                        <path d="M170 142 C180 132, 188 125, 195 120" stroke="#4E6345" stroke-width="1.1" stroke-linecap="round"/>
+
+                        <!-- Hoja derecha del girasol mediano -->
+                        <path d="M214 134 C236 130, 250 118, 245 109 C236 107, 222 118, 214 134 Z" fill="#829B74" stroke="#4E6345" stroke-width="1.5" stroke-linejoin="round"/>
+                        <path d="M216 132 C226 125, 235 118, 242 112" stroke="#4E6345" stroke-width="1.1" stroke-linecap="round"/>
+
+                        <!-- Hojitas delicadas en la ramita derecha -->
+                        <path d="M248 138 C252 126, 261 121, 265 125 C265 131, 256 136, 248 138 Z" fill="#8EA680" stroke="#5E7553" stroke-width="1.2" stroke-linejoin="round"/>
+                        <path d="M234 146 C242 152, 252 151, 254 146 C250 141, 241 142, 234 146 Z" fill="#7D9670" stroke="#5E7553" stroke-width="1.2" stroke-linejoin="round"/>
+                        <path d="M262 129 C270 122, 279 121, 281 126 C277 131, 269 131, 262 129 Z" fill="#8EA680" stroke="#5E7553" stroke-width="1.2" stroke-linejoin="round"/>
+
+                        <!-- Hojita pequeña en el tallo izquierdo -->
+                        <path d="M124 137 C114 144, 104 143, 102 138 C106 133, 116 134, 124 137 Z" fill="#8EA680" stroke="#5E7553" stroke-width="1.2" stroke-linejoin="round"/>
+
+                        <!-- 3. FLOR SILVESTRE / MARGARITA PEQUEÑA (Anclada exactamente en cx=95, cy=118) -->
+                        <g stroke="#8C7D6B" stroke-width="1.2" stroke-linejoin="round">
+                            <ellipse cx="95" cy="107" rx="4.2" ry="7.5" fill="#FFFDF9"/>
+                            <ellipse cx="95" cy="129" rx="4.2" ry="7.5" fill="#FFFDF9"/>
+                            <ellipse cx="84" cy="118" rx="7.5" ry="4.2" fill="#FFFDF9"/>
+                            <ellipse cx="106" cy="118" rx="7.5" ry="4.2" fill="#FFFDF9"/>
+                            <path d="M87 110 C89 107, 93 111, 93 115 C89 115, 85 112, 87 110 Z" fill="#FDF9F0"/>
+                            <path d="M103 110 C105 112, 101 115, 97 115 C97 111, 101 107, 103 110 Z" fill="#FDF9F0"/>
+                            <path d="M87 126 C85 124, 89 121, 93 121 C93 125, 89 129, 87 126 Z" fill="#FDF9F0"/>
+                            <path d="M103 126 C101 129, 97 125, 97 121 C101 121, 105 124, 103 126 Z" fill="#FDF9F0"/>
+                        </g>
+                        <circle cx="95" cy="118" r="4.8" fill="#E8A838" stroke="#B07319" stroke-width="1.2"/>
+                        <circle cx="94" cy="117" r="1" fill="#8C5819"/>
+
+                        <!-- 4. GIRASOL MEDIANO DERECHO (Anclado exactamente en cx=228, cy=96) -->
+                        <!-- Corona trasera de pétalos dorados oscuros -->
+                        <g stroke="#B07319" stroke-width="1.25" stroke-linejoin="round">
+                            <path d="M215 66 C221 77, 224 84, 226 89 C221 86, 217 78, 215 66 Z" fill="#E39D2B"/>
+                            <path d="M241 66 C239 78, 235 86, 230 89 C232 84, 235 77, 241 66 Z" fill="#E39D2B"/>
+                            <path d="M198 83 C209 85, 217 89, 221 94 C216 93, 208 90, 198 83 Z" fill="#E39D2B"/>
+                            <path d="M258 83 C248 90, 240 93, 235 94 C239 89, 247 85, 258 83 Z" fill="#E39D2B"/>
+                            <path d="M198 109 C208 102, 216 99, 221 98 C217 103, 209 107, 198 109 Z" fill="#DC9422"/>
+                            <path d="M258 109 C247 107, 239 103, 235 98 C240 99, 248 102, 258 109 Z" fill="#DC9422"/>
+                            <path d="M215 126 C217 114, 221 106, 226 103 C224 108, 221 115, 215 126 Z" fill="#DC9422"/>
+                            <path d="M241 126 C235 115, 232 108, 230 103 C235 106, 239 114, 241 126 Z" fill="#DC9422"/>
+                        </g>
+                        <!-- Corona delantera de pétalos luminosos -->
+                        <g stroke="#B87A1E" stroke-width="1.3" stroke-linejoin="round">
+                            <path d="M228 62 C233 74, 233 83, 228 88 C223 83, 223 74, 228 62 Z" fill="#F7C95C"/>
+                            <path d="M228 130 C233 118, 233 109, 228 104 C223 109, 223 118, 228 130 Z" fill="#F0B441"/>
+                            <path d="M194 96 C206 91, 215 91, 220 96 C215 101, 206 101, 194 96 Z" fill="#F7C95C"/>
+                            <path d="M262 96 C250 91, 241 91, 236 96 C241 101, 250 101, 262 96 Z" fill="#F0B441"/>
+                            <path d="M204 72 C215 78, 220 85, 223 91 C217 88, 210 83, 204 72 Z" fill="#F9D371"/>
+                            <path d="M252 72 C246 83, 239 88, 233 91 C236 85, 241 78, 252 72 Z" fill="#F7C95C"/>
+                            <path d="M204 120 C210 109, 217 104, 223 101 C220 107, 215 114, 204 120 Z" fill="#F0B441"/>
+                            <path d="M252 120 C241 114, 236 107, 233 101 C239 104, 246 109, 252 120 Z" fill="#F7C95C"/>
+                        </g>
+                        <!-- Centro del girasol mediano en (228, 96) -->
+                        <circle cx="228" cy="96" r="11.5" fill="#52321B" stroke="#361F0E" stroke-width="1.5"/>
+                        <circle cx="228" cy="96" r="8" stroke="#7A4E2D" stroke-width="0.9" stroke-dasharray="1.5 2.5"/>
+                        <circle cx="225" cy="93" r="1" fill="#B58254"/>
+                        <circle cx="231" cy="93" r="1" fill="#B58254"/>
+                        <circle cx="228" cy="96" r="1.1" fill="#B58254"/>
+                        <circle cx="225" cy="99" r="1" fill="#B58254"/>
+                        <circle cx="231" cy="99" r="1" fill="#B58254"/>
+
+                        <!-- 5. GIRASOL PROTAGONISTA GRANDE (Anclado exactamente en cx=148, cy=74) -->
+                        <!-- Corona trasera de pétalos -->
+                        <g stroke="#B07319" stroke-width="1.35" stroke-linejoin="round">
+                            <path d="M132 36 C139 50, 143 59, 145 65 C139 61, 134 51, 132 36 Z" fill="#E39D2B"/>
+                            <path d="M164 36 C162 51, 157 61, 151 65 C153 59, 157 50, 164 36 Z" fill="#E39D2B"/>
+                            <path d="M110 58 C125 60, 134 65, 139 71 C133 69, 123 66, 110 58 Z" fill="#E39D2B"/>
+                            <path d="M186 58 C173 66, 163 69, 157 71 C162 65, 171 60, 186 58 Z" fill="#E39D2B"/>
+                            <path d="M110 90 C123 82, 133 79, 139 77 C134 83, 125 88, 110 90 Z" fill="#DC9422"/>
+                            <path d="M186 90 C171 88, 162 83, 157 77 C163 79, 173 82, 186 90 Z" fill="#DC9422"/>
+                            <path d="M132 112 C134 97, 139 87, 145 83 C143 89, 139 98, 132 112 Z" fill="#DC9422"/>
+                            <path d="M164 112 C157 98, 153 89, 151 83 C157 87, 162 97, 164 112 Z" fill="#DC9422"/>
+                        </g>
+                        <!-- Corona delantera de pétalos principales -->
+                        <g stroke="#B87A1E" stroke-width="1.4" stroke-linejoin="round">
+                            <path d="M148 31 C154 46, 154 57, 148 63 C142 57, 142 46, 148 31 Z" fill="#F7C95C"/>
+                            <path d="M148 117 C154 102, 154 91, 148 85 C142 91, 142 102, 148 117 Z" fill="#F0B441"/>
+                            <path d="M105 74 C120 68, 131 68, 137 74 C131 80, 120 80, 105 74 Z" fill="#F7C95C"/>
+                            <path d="M191 74 C176 68, 165 68, 159 74 C165 80, 176 80, 191 74 Z" fill="#F0B441"/>
+                            <path d="M118 44 C132 51, 138 60, 142 67 C135 63, 126 57, 118 44 Z" fill="#F9D371"/>
+                            <path d="M178 44 C170 57, 161 63, 154 67 C158 60, 164 51, 178 44 Z" fill="#F7C95C"/>
+                            <path d="M118 104 C126 91, 135 85, 142 81 C138 88, 132 97, 118 104 Z" fill="#F0B441"/>
+                            <path d="M178 104 C164 97, 158 88, 154 81 C161 85, 170 91, 178 104 Z" fill="#F7C95C"/>
+                        </g>
+                        <!-- Centro grande del girasol protagonista en (148, 74) -->
+                        <circle cx="148" cy="74" r="14.5" fill="#52321B" stroke="#361F0E" stroke-width="1.7"/>
+                        <circle cx="148" cy="74" r="10.5" stroke="#7A4E2D" stroke-width="1" stroke-dasharray="1.8 2.8"/>
+                        <circle cx="144" cy="70" r="1.2" fill="#B58254"/>
+                        <circle cx="152" cy="70" r="1.2" fill="#B58254"/>
+                        <circle cx="148" cy="74" r="1.3" fill="#B58254"/>
+                        <circle cx="143" cy="77" r="1.2" fill="#B58254"/>
+                        <circle cx="153" cy="77" r="1.2" fill="#B58254"/>
+                        <circle cx="148" cy="68" r="1" fill="#9C6B43"/>
+                        <circle cx="148" cy="80" r="1" fill="#9C6B43"/>
+
+                        <!-- 6. LACITO / CINTA RÚSTICA ATANDO EL RAMO EN (182, 172) -->
+                        <!-- Caídas de la cinta -->
+                        <path d="M180 174 C172 184, 165 193, 161 199" stroke="#C88A55" stroke-width="2.4" stroke-linecap="round"/>
+                        <path d="M184 174 C192 184, 199 193, 203 199" stroke="#C88A55" stroke-width="2.4" stroke-linecap="round"/>
+                        <!-- Orejas del lazo artesanal -->
+                        <path d="M181 172 C166 164, 157 172, 163 179 C168 183, 176 177, 181 172 Z" fill="#E3B587" stroke="#A66D3B" stroke-width="1.4" stroke-linejoin="round"/>
+                        <path d="M183 172 C198 164, 207 172, 201 179 C196 183, 188 177, 183 172 Z" fill="#E3B587" stroke="#A66D3B" stroke-width="1.4" stroke-linejoin="round"/>
+                        <!-- Vuelta de hilo sobre los tallos y nudo central -->
+                        <path d="M175 171 Q182 175 189 171" stroke="#8F5B2E" stroke-width="2.6" stroke-linecap="round"/>
+                        <circle cx="182" cy="172" r="3.4" fill="#D49E6A" stroke="#8F5B2E" stroke-width="1.3"/>
+
+                        <!-- Línea divisoria sutil al pie de la ilustración -->
+                        <path d="M55 214 Q180 210 305 214" stroke="#C9B99F" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="4 3"/>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- FECHA -->
+            <div class="text-right mb-6">
+                <p class="text-xs sm:text-sm italic text-[#857666]">16 de diciembre, 2026</p>
+            </div>
+
+            <!-- ENCABEZADO / SALUDO -->
+            <header class="mb-6">
+                <h2 class="font-handwriting text-3xl sm:text-4xl text-[#3D352E] font-semibold">
+                    Para vos, mi princesa,
+                </h2>
+            </header>
+
+            <!-- CUERPO DE LA CARTA -->
+            <div class="space-y-5 text-base sm:text-[17px] leading-[1.85] text-[#3D352E] font-normal">
+                <p>
+                    Estuve mucho tiempo pensando en qué palabras poner en esta carta, cuáles serían las adecuadas, o si siquiera sería el momento indicado para escribírtela. A veces uno da mil vueltas por miedo a parecer demasiado intenso, pero quiero decirte lo que siento y lo que pienso de frente, y sentí que esta era la forma más sincera. El detalle más lindo que puedo darte hoy son mis palabras y mis sentimientos escritos acá, sin vueltas.
+                </p>
+                <p>
+                    Simplemente siendo honesto: me gustás. Me gusta tu forma de ser, tu sensibilidad y hasta esa locura linda que tenés. Aunque estemos lejos, aunque haya distancia de por medio y parezca complicado, yo creo de verdad que es posible. Nos conocemos bastante, pero me entusiasma todo lo que todavía nos falta descubrir el uno del otro. Creo que podemos construir algo lindo, algo serio, y llegar a ese día en que finalmente podamos vernos frente a frente. Tengo fe en eso y estoy dispuesto a ponerle ganas y trabajo para lograrlo. Sueño con poder cruzar esa distancia, ver esa sonrisa tuya en persona, escuchar tu voz cerquita y compartir tiempo juntos sin relojes.
+                </p>
+                <p>
+                    Sé que a veces el miedo pesa, y entiendo si alguna vez te hicieron dudar o temer salir lastimada. Pero si queremos lograr estar juntos y hacer las cosas bien, necesito que me permitas demostrarte que conmigo es distinto. Quiero ser el mejor amor posible para vos: el que te cuide, el que te acompañe con paciencia, el que te haga feliz y te demuestre que no todas las personas llegan para quedarse un rato.
+                </p>
+                <p>
+                    Sos una mujer que vale muchísimo más que un simple momento o que lo superficial. Sos inteligente, sos hermosa, sos cariñosa y tenés un corazón enorme. Solo te pido que de a poco te vayas quitando ese miedo e intentes confiar en mí, porque mi intención más genuina es cuidarte y amarte bien.
+                </p>
+                <p>
+                    Pienso estar y pienso quedarme. Por más que a veces parezca difícil, por más que tengas días complicados, por más que un día te levantes loca o estés triste. Pienso estar ahí siempre para vos, sosteniéndote incluso a la distancia, pero necesito que me dejes demostrarte que va a ser así. Que me dejes darte todo este amor que tengo guardado para vos.
+                </p>
+            </div>
+
+            <!-- BLOQUE DE POESÍA INTEGRADO -->
+            <aside class="my-9 px-5 py-6 sm:px-7 sm:py-7 rounded-2xl bg-[#F2E9D8]/65 border-l-4 border-[#B54848]/70 relative">
+                <div class="flex items-center gap-2 mb-3 text-[#B54848]/80" aria-hidden="true">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 2L13.8 8.2L20 6.4L15.6 11.2L21 15L14.5 15.6L16 22L12 16.8L8 22L9.5 15.6L3 15L8.4 11.2L4 6.4L10.2 8.2L12 2Z"/>
+                    </svg>
+                    <span class="h-px flex-1 bg-[#C9B99F]/60"></span>
+                </div>
+                <blockquote class="font-handwriting text-2xl sm:text-[27px] leading-[1.48] text-[#4A3D33] italic space-y-4">
+                    <p>
+                        No importa cuántos kilómetros nos separen hoy,<br>
+                        si cada pensamiento mío encuentra el camino hacia vos.<br>
+                        Como el girasol que busca la luz sin importar dónde esté el sol,<br>
+                        así te busco yo: sin apuro, con calma y con el corazón abierto.
+                    </p>
+                    <p>
+                        No vengo a ser un paso fugaz ni una promesa al viento,<br>
+                        vengo a ser abrigo cuando tengas dudas,<br>
+                        calma cuando el miedo quiera volver,<br>
+                        y el lugar seguro donde nunca tengas que cuidarte de amar.
+                    </p>
+                </blockquote>
+            </aside>
+
+            <!-- CIERRE Y FIRMA CON CORAZÓN DIBUJADO A MANO Y GIRASOL -->
+            <footer class="mt-8 pt-2 flex items-center justify-end gap-4">
+                <!-- Pequeño sello floral minimalista -->
+                <div class="opacity-90">
+                    <svg class="w-12 h-12" viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Detalle floral">
+                        <path d="M30 52 C29 40, 31 32, 30 18" stroke="#6E8563" stroke-width="1.6" stroke-linecap="round"/>
+                        <path d="M30 40 C22 38, 19 32, 22 29 C25 29, 28 35, 30 40 Z" fill="#829B74"/>
+                        <path d="M30 6 L31.8 13 L28.2 13 Z" fill="#E8A838"/>
+                        <path d="M30 30 L31.8 23 L28.2 23 Z" fill="#E8A838"/>
+                        <path d="M18 18 L25 19.8 L25 16.2 Z" fill="#E8A838"/>
+                        <path d="M42 18 L35 19.8 L35 16.2 Z" fill="#E8A838"/>
+                        <path d="M21.5 9.5 L26.8 13.5 L24.5 15.8 Z" fill="#F6C85F"/>
+                        <path d="M38.5 9.5 L33.2 13.5 L35.5 15.8 Z" fill="#F6C85F"/>
+                        <path d="M21.5 26.5 L26.8 22.5 L24.5 20.2 Z" fill="#F6C85F"/>
+                        <path d="M38.5 26.5 L33.2 22.5 L35.5 20.2 Z" fill="#F6C85F"/>
+                        <circle cx="30" cy="18" r="4.5" fill="#5C3A21"/>
+                    </svg>
+                </div>
+
+                <!-- Corazón en tono terracota -->
+                <div aria-label="Con amor">
+                    <svg class="w-10 h-10 text-[#B54848]" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Corazón dibujado a mano">
+                        <path d="M22 37.5C22 37.5 6.5 27.2 6.5 16.2C6.5 11.1 10.3 7.5 14.9 7.5C18 7.5 20.7 9.2 22 11.8C23.3 9.2 26 7.5 29.1 7.5C33.7 7.5 37.5 11.1 37.5 16.2C37.5 27.2 22 37.5 22 37.5Z" fill="#B54848" fill-opacity="0.18" stroke="#B54848" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M12.5 13C11.3 14.2 10.8 15.8 11 17.5" stroke="#D17362" stroke-width="1.4" stroke-linecap="round"/>
+                    </svg>
+                </div>
+            </footer>
+        </article>
+    </main>
+
+    <script>
+        // Abre el sobre con transición suave hacia la carta
+        function openLetter() {
+            const envelope = document.getElementById('envelopeOverlay');
+            const letter = document.getElementById('letterContainer');
+
+            envelope.style.opacity = '0';
+            envelope.style.transform = 'scale(0.95) translateY(-10px)';
+
+            setTimeout(() => {
+                envelope.classList.add('hidden');
+                letter.classList.remove('hidden');
+                requestAnimationFrame(() => {
+                    letter.classList.add('is-open');
+                });
+            }, 350);
+        }
+    </script>
+</body>
+</html>
